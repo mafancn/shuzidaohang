@@ -698,7 +698,7 @@ body{font-family:'Noto Sans SC',sans-serif;min-height:100vh;min-height:100dvh;ov
         $desc_style = $desc_marquee ? ' style="--desc-speed:'.$desc_speed_map[$desc_speed_key].'s"' : '';
         $icon_is_image = $icon !== '' && (
             filter_var($icon, FILTER_VALIDATE_URL)
-            || preg_match('#^(?:/|\.\./)?(?:images/|site_icon\.php\?)#i', $icon)
+            || preg_match('#(?:^|/)(?:images/(?:ad|bg|logo|avatar|icons)/|site_icon\.php\?)#i', $icon)
             || preg_match('#^data:image/#i', $icon)
         );
         $icon_sources = qifu_site_icon_sources((string)$item['url']);
