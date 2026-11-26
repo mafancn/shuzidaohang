@@ -362,7 +362,8 @@ function qifu_safe_image_upload($file, $directory, $prefix, &$error, $max_bytes 
     }
     $size = isset($file['size']) ? intval($file['size']) : 0;
     if($size < 1 || $size > $max_bytes){
-        $error = '图片大小必须在 5MB 以内';
+        $limit_mb = max(1, (int)ceil($max_bytes / 1048576));
+        $error = '图片大小必须在 '.$limit_mb.'MB 以内';
         return false;
     }
     $image = @getimagesize($file['tmp_name']);

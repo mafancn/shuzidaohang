@@ -696,7 +696,11 @@ body{font-family:'Noto Sans SC',sans-serif;min-height:100vh;min-height:100dvh;ov
         $desc_color_key = isset($item['desc_color']) && in_array($item['desc_color'], $desc_color_map) ? $item['desc_color'] : 'default';
         $desc_classes = 'ds'.($desc_marquee ? ' marquee' : '').($desc_color_key !== 'default' ? ' desc-color-'.$desc_color_key : '');
         $desc_style = $desc_marquee ? ' style="--desc-speed:'.$desc_speed_map[$desc_speed_key].'s"' : '';
-        $icon_is_image = $icon !== '' && (filter_var($icon, FILTER_VALIDATE_URL) || preg_match('#^(?:/|\.\./)?site_icon\.php\?#i', $icon));
+        $icon_is_image = $icon !== '' && (
+            filter_var($icon, FILTER_VALIDATE_URL)
+            || preg_match('#^(?:/|\.\./)?(?:images/|site_icon\.php\?)#i', $icon)
+            || preg_match('#^data:image/#i', $icon)
+        );
         $icon_sources = qifu_site_icon_sources((string)$item['url']);
         if($icon_is_image) array_unshift($icon_sources, $icon);
         $icon_sources = array_values(array_unique($icon_sources));

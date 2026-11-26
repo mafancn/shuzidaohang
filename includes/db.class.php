@@ -19,6 +19,7 @@ function qifu_db_query_allowed($query){
 	if(preg_match('/^CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?`?web_site_stats`?/i', $query)) return true;
 	if(preg_match('/^ALTER\s+TABLE\s+`?web_site_stats`?\s+ADD\s+COLUMN\s+`?impressions`?\s+/i', $query)) return true;
 	if(preg_match('/^ALTER\s+TABLE\s+`?web_dh`?\s+ADD\s+COLUMN\s+`?clicks`?\s+/i', $query)) return true;
+	if(preg_match('/^ALTER\s+TABLE\s+`?web_dh`?\s+MODIFY\s+(?:COLUMN\s+)?`?icon`?\s+/i', $query)) return true;
 	if(preg_match('/^CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`?web_update_history`?/i', $query)) return true;
 	return !preg_match('/^(CREATE|ALTER|DROP|TRUNCATE|RENAME|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX|GRANT|REVOKE|LOAD\s+DATA)\b/i', $query);
 }

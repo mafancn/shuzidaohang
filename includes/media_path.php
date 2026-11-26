@@ -14,7 +14,7 @@ function qifu_media_local_relative_path($value){
         $candidate = preg_split('/[?#]/', $candidate, 2)[0];
     }
     $candidate = rawurldecode($candidate);
-    if(!preg_match('#(?:^|/)(images/(?:ad|bg|logo|avatar)/.+)$#i', $candidate, $match)) return false;
+    if(!preg_match('#(?:^|/)(images/(?:ad|bg|logo|avatar|icons)/.+)$#i', $candidate, $match)) return false;
     $relative = preg_replace('#/+#', '/', trim($match[1], '/'));
     $segments = explode('/', $relative);
     foreach($segments as $segment){

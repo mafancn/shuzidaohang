@@ -1,6 +1,20 @@
 <?php
 if(!defined('IN_CRONLITE')) exit();
 
+function qifu_site_meta_ensure_icon_column(){
+    global $DB;
+    static $ensured = false;
+    if($ensured) return true;
+    $ensured = true;
+    if(defined('SQLITE')) return true;
+    $row = $DB->get_row("SHOW COLUMNS FROM `web_dh` LIKE 'icon'");
+    if(!$row) return false;
+    $type = isset($row['Type']) ? strtolower((string)$row['Type']) : '';
+    if(preg_match('/varchar\((\d+)\)/', $type, $match) && intval($match[1]) >= 255) return true;
+    if(strpos($type, 'text') !== false) return true;
+    return (bool)$DB->query("ALTER TABLE `web_dh` MODIFY `icon` varchar(255) NOT NULL DEFAULT ''");
+}
+
 function qifu_site_meta_text($value, $limit){
     $value = html_entity_decode(strip_tags((string)$value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $value = trim(preg_replace('/\s+/u', ' ', $value));

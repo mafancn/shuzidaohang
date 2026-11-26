@@ -7,6 +7,7 @@ require_once SYSTEM_ROOT.'online_update.php';
 require_once SYSTEM_ROOT.'backup_service.php';
 require_once SYSTEM_ROOT.'site_stats.php';
 require_once SYSTEM_ROOT.'notes.php';
+require_once SYSTEM_ROOT.'site_meta.php';
 
 @header('Content-Type: application/json; charset=UTF-8');
 @header('Cache-Control: no-store, no-cache, must-revalidate');
@@ -531,6 +532,17 @@ if($action === 'site_meta'){
     qifu_api_exit($meta, '网站信息获取成功');
 }
 
+if($action === 'site_icon_upload'){
+    qifu_api_require_write();
+    qifu_site_meta_ensure_icon_column();
+    if(!isset($_FILES['file'])) qifu_api_exit(array(), '没有收到上传文件', 400);
+    $error = '';
+    $filename = qifu_safe_image_upload($_FILES['file'], ROOT.'images/icons/', 'site_icon', $error, 2097152);
+    if($filename === false) qifu_api_exit(array(), $error !== '' ? $error : '图标上传失败', 400);
+    $url = qifu_media_upload_url('images/icons/'.$filename, $rooturl);
+    qifu_api_exit(array('url'=>$url, 'filename'=>$filename), '图标上传成功');
+}
+
 if($action === 'save_settings'){
     qifu_api_require_write();
     $allowed = array('sitename','title','keywords','description','kfqq','announcement','intro','mobile_qq','admin_user','site_logo','site_favicon','site_beian','gongan_beian','gongan_beian_url','site公安备案','公安网安备','show_link_apply','link_mail_notify','search_engine','site_search_enabled','online_stats_enabled','online_stats_mode','online_stats_real_base_visits','online_stats_random_scheme','online_stats_random_active_min','online_stats_random_active_max','online_stats_random_today_min','online_stats_random_today_max','online_stats_random_trend','online_stats_random_start_date','online_stats_random_base_visits','online_stats_random_seed_date','online_stats_random_stable','online_stats_privacy_ip','online_stats_today_active','online_stats_today_update','online_stats_total_visits','online_stats_today_visits','online_stats_ip','qqjump','qq_jump','footer','footer_text','footer_link','footer_link_text','icp','show_search','show_tags','bg_custom');
@@ -561,6 +573,7 @@ if($action === 'save_settings'){
 
 if($action === 'site_save'){
     qifu_api_require_write();
+    qifu_site_meta_ensure_icon_column();
     $id = intval(@$_POST['id']);
     $name = mb_substr(trim((string)@$_POST['name']),0,100);
     $url = mb_substr(trim((string)@$_POST['url']),0,255);

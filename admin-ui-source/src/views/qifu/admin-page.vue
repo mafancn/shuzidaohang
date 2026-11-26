@@ -480,7 +480,21 @@
                   @click="refreshSiteIcon"
                   ><ElIcon><Refresh /></ElIcon></ElButton
                 ></ElTooltip
-              ></div
+              ><ElTooltip content="上传本地图标" placement="top"
+                ><ElButton
+                  class="site-icon-upload"
+                  :loading="siteIconUploading"
+                  aria-label="上传站点图标"
+                  @click="triggerSiteIconUpload"
+                  ><ElIcon><Upload /></ElIcon></ElButton
+                ></ElTooltip
+              ><input
+                ref="siteIconFileInput"
+                class="site-icon-file"
+                type="file"
+                accept="image/png,image/jpeg,image/gif,image/webp"
+                @change="uploadSiteIcon"
+              /></div
             ></ElFormItem
           ><ElFormItem label="分类"
             ><ElSelect v-model="siteForm.category"
@@ -1714,6 +1728,7 @@
     qifuActionOptimized,
     qifuApplyUpdateOptimized,
     qifuRestoreBackupOptimized,
+    qifuSiteIconUploadOptimized,
     qifuSiteMetaOptimized,
     qifuUploadOptimized,
     qifuUploadAvatarOptimized,
@@ -1866,6 +1881,8 @@
   const siteMetaLoading = ref(false)
   const siteMetaStatus = ref<'idle' | 'loading' | 'success' | 'error'>('idle')
   const siteMetaMessage = ref('输入网址后自动获取网站名称和描述')
+  const siteIconUploading = ref(false)
+  const siteIconFileInput = ref<HTMLInputElement | null>(null)
   let siteMetaTimer: ReturnType<typeof setTimeout> | undefined
   let siteMetaRequestId = 0
   let siteMetaLastUrl = ''
@@ -2556,6 +2573,37 @@
   }
   function markSiteIconManual(value: string) {
     if (value !== siteMetaAutoIcon) siteMetaAutoIcon = ''
+  }
+  function triggerSiteIconUpload() {
+    if (siteIconUploading.value) return
+    siteIconFileInput.value?.click()
+  }
+  async function uploadSiteIcon(event: Event) {
+    const input = event.target as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) return
+    if (!/^image\/(?:png|jpe?g|gif|webp)$/i.test(file.type)) {
+      ElMessage.error('请选择 PNG、JPG、GIF 或 WebP 图标')
+      input.value = ''
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      ElMessage.error('图标图片不能超过 2MB')
+      input.value = ''
+      return
+    }
+    siteIconUploading.value = true
+    try {
+      const result = await qifuSiteIconUploadOptimized(file)
+      siteForm.icon = result.url
+      siteMetaAutoIcon = ''
+      ElMessage.success('图标已上传')
+    } catch (error: any) {
+      ElMessage.error(error?.message || '图标上传失败')
+    } finally {
+      siteIconUploading.value = false
+      input.value = ''
+    }
   }
   function refreshSiteIcon() {
     if (applyAutomaticSiteIcon(true)) ElMessage.success('已按当前网址重新获取图标')
@@ -4957,7 +5005,7 @@
 
   .site-icon-field {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 40px;
+    grid-template-columns: 44px minmax(0, 1fr) 40px 40px;
     gap: 10px;
     align-items: center;
     width: 100%;
@@ -4985,6 +5033,16 @@
     width: 40px;
     height: 40px;
     padding: 0;
+  }
+
+  .site-icon-upload {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .site-icon-file {
+    display: none;
   }
 
   .site-row-actions :deep(.el-button) {
@@ -5397,6 +5455,11 @@
     }
 
     .site-icon-refresh {
+      grid-column: 2;
+      width: 100%;
+    }
+
+    .site-icon-upload {
       grid-column: 2;
       width: 100%;
     }

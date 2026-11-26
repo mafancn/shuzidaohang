@@ -67,6 +67,21 @@ export async function qifuUploadAvatarOptimized(file: File) {
   return json.data
 }
 
+export async function qifuSiteIconUploadOptimized(file: File) {
+  const token = await getCsrfToken()
+  const form = new FormData()
+  form.append('file', file)
+  const response = await fetch('./api.php?action=site_icon_upload', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-CSRF-Token': token },
+    body: form
+  })
+  const json = await response.json().catch(() => null)
+  if (!json || json.code !== 200) throw new Error(json?.msg || '图标上传失败')
+  return json.data as { url: string; filename: string }
+}
+
 export async function qifuSiteMetaOptimized(url: string): Promise<QifuSiteMeta> {
   return qifuSiteMeta(url)
 }

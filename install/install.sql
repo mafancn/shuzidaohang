@@ -119,7 +119,7 @@ create table `web_dh` (
 `desc_marquee` tinyint(1) NOT NULL DEFAULT 0,
 `desc_speed` varchar(20) NOT NULL DEFAULT 'normal',
 `desc_color` varchar(20) NOT NULL DEFAULT 'default',
-`icon` varchar(50) NOT NULL DEFAULT '',
+`icon` varchar(255) NOT NULL DEFAULT '',
 `sort` int(11) NOT NULL DEFAULT 100,
 `clicks` int(11) NOT NULL DEFAULT 0,
 `ping_status` tinyint(1) NOT NULL DEFAULT -1,
